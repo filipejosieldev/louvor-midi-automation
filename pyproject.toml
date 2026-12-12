@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "louvor-midi"
+version = "0.1.0"
+description = "Transforma áudio em MIDI multitrilha focado em teclado (piano MD/ME, piano elétrico, strings, pad, solo) para estudar no Synthesia"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# O basic-pitch fica fora das dependências de propósito: a instalação
+# normal dele arrasta TensorFlow/librosa. Usamos o modelo ONNX com
+# instalação leve separada (pip install --no-deps basic-pitch==0.4.0),
+# como explicado no README.
+dependencies = [
+    "mido>=1.3",
+    "numpy>=1.26",
+    "onnxruntime>=1.16",
+    "pretty-midi>=0.2.9",
+    "scipy>=1.11",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+louvor-midi = "louvor_midi.cli:main"
+
+[tool.setuptools]
+packages = ["louvor_midi"]

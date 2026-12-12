@@ -1,0 +1,10 @@
+# Dependências da automação.
+# O basic-pitch é instalado separadamente, sem as dependências pesadas dele
+# (TensorFlow/librosa), porque usamos o modelo ONNX — veja o README:
+#   pip install --no-deps basic-pitch==0.4.0
+mido>=1.3
+numpy>=1.26
+onnxruntime>=1.16
+pretty-midi>=0.2.9
+scipy>=1.11
+PyYAML>=6.0

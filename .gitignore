@@ -1,0 +1,36 @@
+# Áudios e resultados gerados (material de terceiros / uso pessoal)
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg
+*.aac
+*.mp4
+*.mid
+*.midi
+resultados/
+*_notas_transcritas.json
+
+# Ambiente Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Segredos — nunca commitar
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*secret*
+*token*
+
+# Sistema/editor
+.DS_Store
+.vscode/
+.idea/
