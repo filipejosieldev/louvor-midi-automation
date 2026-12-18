@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10131a">
+<meta name="description" content="Converta MP3 em MIDI pelo celular, grátis e sem upload, com o Basic Pitch da Spotify rodando no próprio aparelho.">
+<title>MIDI pelo celular — MP3 para MIDI grátis, sem upload</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #10131a; --card: #1a1f2b; --text: #eef1f6; --muted: #9aa6ba;
+    --accent: #4f8cff; --accent2: #f5a623; --border: #2a3247; --erro: #ff7a7a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5; padding: 16px; max-width: 640px; margin-inline: auto;
+  }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); margin-bottom: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .file-label {
+    display: block; text-align: center; padding: 18px 12px; cursor: pointer;
+    border: 2px dashed var(--border); border-radius: 12px; font-weight: 600;
+  }
+  .file-label:active { border-color: var(--accent); }
+  #file-input { display: none; }
+  #file-info { color: var(--muted); font-size: .9rem; text-align: center; min-height: 1.4em; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 10px;
+    padding: 13px 16px; cursor: pointer; width: 100%;
+    background: var(--accent); color: #fff;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button.secundario { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  button.perigo { background: transparent; color: var(--erro); border: 1px solid var(--erro); }
+  .linha { display: flex; gap: 10px; }
+  .linha > * { flex: 1; }
+  #progress-wrap { margin-top: 12px; }
+  .trilho { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  #progress-bar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #progress-text { color: var(--muted); font-size: .9rem; text-align: center; margin-top: 6px; }
+  #status { min-height: 1.5em; margin-top: 10px; }
+  #status.erro { color: var(--erro); }
+  #piano-roll { width: 100%; height: 220px; display: block; border-radius: 10px; }
+  .legenda { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .ponto { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+  .presets { display: flex; gap: 8px; margin-bottom: 12px; }
+  .presets button { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 9px 4px; font-size: .92rem; }
+  .presets button.ativo { background: var(--accent); border-color: var(--accent); color: #fff; }
+  label.slider { display: block; font-size: .92rem; margin: 10px 0 2px; }
+  label.slider output { float: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .botoes-download { display: grid; gap: 10px; margin-top: 14px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; margin: 20px 0 8px; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎹 MIDI pelo celular</h1>
+  <p class="sub">Converta um MP3 em MIDI pra estudar no teclado — grátis, sem PC ligado e <strong>sem upload</strong>: a conversão roda no seu próprio celular.</p>
+</header>
+
+<section class="card">
+  <label class="file-label" for="file-input">📁 Escolher áudio (MP3, WAV, M4A, OGG)</label>
+  <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+  <p id="file-info"></p>
+  <button id="convert-btn" disabled>Converter para MIDI</button>
+  <div id="progress-wrap" hidden>
+    <div class="trilho"><div id="progress-bar"></div></div>
+    <div id="progress-text">0%</div>
+  </div>
+  <p id="status" role="status"></p>
+  <button id="cancel-btn" class="perigo" hidden>Cancelar conversão</button>
+  <button id="install-btn" class="secundario" hidden style="margin-top:10px">📲 Instalar como app</button>
+</section>
+
+<section class="card" id="result" hidden>
+  <h2>Notas detectadas</h2>
+  <p id="note-count"></p>
+  <canvas id="piano-roll"></canvas>
+  <p class="legenda">
+    <span class="ponto" style="background:#4f8cff"></span> mão direita ·
+    <span class="ponto" style="background:#f5a623"></span> mão esquerda
+    (divisão no Dó central)
+  </p>
+
+  <h2 style="margin-top:18px">Sensibilidade</h2>
+  <div class="presets">
+    <button type="button" data-preset="sensivel">Sensível</button>
+    <button type="button" data-preset="equilibrado" class="ativo">Equilibrado</button>
+    <button type="button" data-preset="limpo">Limpo</button>
+  </div>
+  <label class="slider">Início das notas <output id="onset-val"></output>
+    <input id="onset-slider" type="range" min="0.1" max="0.9" step="0.01" value="0.5">
+  </label>
+  <label class="slider">Sustentação das notas <output id="frame-val"></output>
+    <input id="frame-slider" type="range" min="0.05" max="0.8" step="0.01" value="0.3">
+  </label>
+  <label class="slider">Duração mínima (quadros) <output id="minlen-val"></output>
+    <input id="minlen-slider" type="range" min="1" max="20" step="1" value="5">
+  </label>
+  <p class="legenda">Mudar a sensibilidade reextrai as notas na hora, sem converter de novo. “Sensível” pega mais notas (e mais ruído); “Limpo” pega só as mais certas.</p>
+
+  <div class="botoes-download">
+    <button id="download-study">⬇️ MIDI de estudo (mãos separadas, 61 teclas)</button>
+    <button id="download-full" class="secundario">⬇️ MIDI completo (todas as notas)</button>
+    <button id="share-btn" class="secundario" hidden>Compartilhar MIDI de estudo</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Como funciona</h2>
+  <ul>
+    <li><strong>Roda no celular:</strong> o modelo Basic Pitch, da Spotify, processa o áudio no navegador do aparelho. O MP3 <strong>não sai do celular</strong> — não há servidor nem custo.</li>
+    <li><strong>Primeiro acesso</strong> baixa o motor + modelo (~2,3 MB) e guarda em cache: depois funciona até offline, e a conversão em si não usa rede.</li>
+    <li><strong>Primeiro teste:</strong> converta um trecho de 30–60s pra medir o tempo antes de uma música inteira de 4–5 min.</li>
+    <li><strong>MIDI de estudo:</strong> mão direita e esquerda em trilhas/canais separados pro Synthesia, com notas trazidas por oitava pra dentro das 61 teclas do PSR-E383 (MIDI 36–96), sem mudar a nota.</li>
+    <li><strong>Honestidade:</strong> transcrição automática não é 100% fiel — em música com banda e voz, espere notas a mais ou a menos. É um ponto de partida pra tirar a música, não a partitura pronta.</li>
+  </ul>
+</section>
+
+<footer>
+  Motor: <a href="https://github.com/spotify/basic-pitch" rel="noopener">Basic Pitch</a> (Spotify, Apache-2.0 — veja LICENSE-basic-pitch.txt) ·
+  Parte do projeto <a href="https://github.com/filipejosieldev/louvor-midi-automation" rel="noopener">louvor-midi-automation</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
