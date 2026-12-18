@@ -88,8 +88,9 @@
 </section>
 
 <section class="card" id="result" hidden>
-  <h2>Notas detectadas</h2>
-  <p id="note-count"></p>
+  <h2>Resultado</h2>
+  <p id="summary"></p>
+  <p id="note-count" class="legenda"></p>
   <canvas id="piano-roll"></canvas>
   <p class="legenda">
     <span class="ponto" style="background:#4f8cff"></span> mão direita ·
@@ -104,19 +105,30 @@
     <button type="button" data-preset="limpo">Limpo</button>
   </div>
   <label class="slider">Início das notas <output id="onset-val"></output>
-    <input id="onset-slider" type="range" min="0.1" max="0.9" step="0.01" value="0.5">
+    <input id="onset-slider" type="range" min="0.1" max="0.9" step="0.01" value="0.55">
   </label>
   <label class="slider">Sustentação das notas <output id="frame-val"></output>
-    <input id="frame-slider" type="range" min="0.05" max="0.8" step="0.01" value="0.3">
+    <input id="frame-slider" type="range" min="0.05" max="0.8" step="0.01" value="0.35">
   </label>
   <label class="slider">Duração mínima (quadros) <output id="minlen-val"></output>
-    <input id="minlen-slider" type="range" min="1" max="20" step="1" value="5">
+    <input id="minlen-slider" type="range" min="1" max="20" step="1" value="8">
   </label>
-  <p class="legenda">Mudar a sensibilidade reextrai as notas na hora, sem converter de novo. “Sensível” pega mais notas (e mais ruído); “Limpo” pega só as mais certas.</p>
+  <p class="legenda">Mudar preset ou ajuste reextrai e limpa as notas na hora, sem converter de novo.
+    <strong>Sensível</strong>: pega mais notas do arranjo (e mais ruído) — bom pra música só piano/voz.
+    <strong>Equilibrado</strong>: o padrão pra banda completa, com limpeza musical ligada.
+    <strong>Limpo</strong>: só as notas mais certas — bom quando o resultado vier poluído.</p>
+  <label class="slider"><input id="key-filter" type="checkbox" checked style="width:auto">
+    Limpeza no tom detectado (remove nota fora da escala; acompanha modulação)</label>
+  <label class="slider"><input id="quantize" type="checkbox" checked style="width:auto">
+    Quantizar na grade do andamento (colcheias; desligue pra manter o groove original)</label>
+  <label class="slider">Andamento (BPM) — vazio = detectar automaticamente
+    <input id="bpm-input" type="number" min="40" max="220" step="0.5" placeholder="automático"
+      style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit">
+  </label>
 
   <div class="botoes-download">
     <button id="download-study">⬇️ MIDI de estudo (mãos separadas, 61 teclas)</button>
-    <button id="download-full" class="secundario">⬇️ MIDI completo (todas as notas)</button>
+    <button id="download-full" class="secundario">⬇️ MIDI completo (mãos separadas, limpeza leve)</button>
     <button id="share-btn" class="secundario" hidden>Compartilhar MIDI de estudo</button>
   </div>
 </section>
@@ -127,7 +139,8 @@
     <li><strong>Roda no celular:</strong> o modelo Basic Pitch, da Spotify, processa o áudio no navegador do aparelho. O MP3 <strong>não sai do celular</strong> — não há servidor nem custo.</li>
     <li><strong>Primeiro acesso</strong> baixa o motor + modelo (~2,3 MB) e guarda em cache: depois funciona até offline, e a conversão em si não usa rede.</li>
     <li><strong>Primeiro teste:</strong> converta um trecho de 30–60s pra medir o tempo antes de uma música inteira de 4–5 min.</li>
-    <li><strong>MIDI de estudo:</strong> mão direita e esquerda em trilhas/canais separados pro Synthesia, com notas trazidas por oitava pra dentro das 61 teclas do PSR-E383 (MIDI 36–96), sem mudar a nota.</li>
+    <li><strong>Limpeza musical:</strong> a transcrição crua de banda+voz vem com milhares de notinhas falsas. Por padrão o conversor limpa: descarta nota fraca/curta e fora do tom detectado (acompanhando modulação), remove harmônico de oitava, funde fragmentos, limita notas simultâneas por mão e quantiza na grade do andamento detectado.</li>
+    <li><strong>Os dois MIDIs</strong> têm mão direita e esquerda em trilhas/canais separados pro Synthesia, andamento gravado e notas trazidas por oitava pra dentro das 61 teclas do PSR-E383 (MIDI 36–96), sem mudar a nota. O de estudo é o mais limpo; o completo mantém mais notas.</li>
     <li><strong>Honestidade:</strong> transcrição automática não é 100% fiel — em música com banda e voz, espere notas a mais ou a menos. É um ponto de partida pra tirar a música, não a partitura pronta.</li>
   </ul>
 </section>
